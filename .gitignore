@@ -1,0 +1,85 @@
+# Fish Cloud - Git Ignore
+
+# Build artifacts
+build/
+*.air
+*.metallib
+metal_sender
+
+# Logs
+logs/
+*.out
+*.log
+
+# Environment variables
+.env
+.env.local
+.env.*.local
+
+# IDE and editor files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# Processing
+*.class
+*.jar
+
+# Metal/Xcode
+*.xcworkspace/
+*.xcodeproj/
+DerivedData/
+*.dSYM/
+*.app/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+ENV/
+env.bak/
+venv.bak/
+
+# Temporary files
+*.tmp
+*.temp
+*.bak
+*.backup
+
+# OS generated files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# Coverage reports
+coverage/
+*.lcov
+htmlcov/
+
+# Profiling data
+*.prof
+*.trace
+
+# Audio files (if any test recordings)
+*.wav
+*.mp3
+*.aiff
+*.flac
+
+# Video files (if any test recordings)
+*.mp4
+*.mov
+*.avi
+*.mkv

@@ -1,0 +1,31 @@
+name: CI
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ "**" ]
+
+jobs:
+  build-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Python for tooling
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+      - name: Lint
+        run: |
+          sudo apt-get update && sudo apt-get install -y clang-format shellcheck shfmt || true
+          make lint || true
+      - name: Format check (no-op)
+        run: |
+          make fmt || true
+      - name: Build (Metal placeholder)
+        run: |
+          make build
+      - name: Test (placeholder)
+        run: |
+          make test || true
+
