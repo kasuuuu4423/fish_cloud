@@ -1,31 +1,24 @@
-#!/bin/sh
-set -eu
+#!/usr/bin/env bash
+set -euo pipefail
 
 ROOT_DIR=$(cd "$(dirname "$0")/.." && pwd)
-SRC_METAL="$ROOT_DIR/src/metal/kernels.metal"
 BUILD_DIR="$ROOT_DIR/build"
+BIN_DIR="$ROOT_DIR/bin"
+METAL_SRC="$ROOT_DIR/src/metal/boids.metal"
+RUNNER_SRC="$ROOT_DIR/src/metal/boids_runner.mm"
 
-mkdir -p "$BUILD_DIR"
+mkdir -p "$BUILD_DIR" "$BIN_DIR"
 
-if ! command -v xcrun >/dev/null 2>&1; then
-  echo "[build] xcrun not found. Install Xcode Command Line Tools." >&2
-  echo "        Falling back to placeholder build (no metallib produced)." >&2
-  exit 0
-fi
+echo "[build] Compiling Metal kernel -> .air"
+xcrun -sdk macosx metal -O3 -c "$METAL_SRC" -o "$BUILD_DIR/boids.air"
 
-# Check that the 'metal' tool exists within the SDK
-if ! xcrun -sdk macosx --find metal >/dev/null 2>&1; then
-  echo "[build] 'metal' tool not available in current Xcode/SDK. Skipping metallib build." >&2
-  exit 0
-fi
+echo "[build] Linking .air -> .metallib"
+xcrun -sdk macosx metallib "$BUILD_DIR/boids.air" -o "$BUILD_DIR/boids.metallib"
 
-if [ ! -f "$SRC_METAL" ]; then
-  echo "[build] Metal source not found: $SRC_METAL" >&2
-  exit 1
-fi
+echo "[build] Building runner"
+clang++ -std=c++17 -fobjc-arc \
+  -framework Foundation -framework Metal \
+  "$RUNNER_SRC" -o "$BIN_DIR/boids_metal"
 
-echo "[build] Compiling Metal kernels → AIR"
-xcrun -sdk macosx metal -c "$SRC_METAL" -o "$BUILD_DIR/kernels.air"
-echo "[build] Linking → metallib"
-xcrun -sdk macosx metallib "$BUILD_DIR/kernels.air" -o "$BUILD_DIR/kernels.metallib"
-echo "[build] Output: $BUILD_DIR/kernels.metallib"
+echo "[done] Built $BIN_DIR/boids_metal and $BUILD_DIR/boids.metallib"
+
