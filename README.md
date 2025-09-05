@@ -51,6 +51,35 @@ Fish Cloudは、DJパーティ映像演出を目的とした魚群パーティ�
 - **ソフトウェア**: Processing 4
 - **言語**: Metal Shading Language（MSL）、Java（Processing）
 
+## 設定 (.env)
+
+プロジェクトルートにある `.env` で各種パラメータを上書きできます。`make` 経由の起動では `.env` が自動で読み込まれ、子プロセス（Processing/Metal Host）に環境変数として渡されます。
+
+- 使い方:
+  - `.env.example` をコピーして `.env` を作成: `cp .env.example .env`
+  - 値を編集して `make dev` を実行
+
+有効な環境変数（主要）
+
+- `FC_BOID_COUNT`: 粒子数（既定: 512）
+- `FC_WIDTH` / `FC_HEIGHT`: 画面サイズ px（既定: 960 / 640）
+- `FC_ALIGN_RADIUS` / `FC_COHESION_RADIUS` / `FC_SEPARATION_RADIUS`: 近傍半径（既定: 48 / 48 / 18）
+- `FC_ALIGN_WEIGHT` / `FC_COHESION_WEIGHT` / `FC_SEPARATION_WEIGHT`: 重み（既定: 0.05 / 0.01 / 0.15）
+- `FC_WANDER_WEIGHT`: ノイズ重み（既定: 0.03）
+- `FC_MAX_SPEED` / `FC_MIN_SPEED`: 速度クランプ（既定: 2.5 / 0.5）
+- `FC_DT`: 積分ステップ（未設定時は `1.0 / FC_FPS`）
+- `FC_FPS`: ホストのフレームペーシング（既定: 30）
+- `FC_OUTPUT_EVERY`: Metal→Processing の出力フレーム間引き（既定: 1）
+- `FC_LOG`: `1` で詳細ログ（初期パラメータと毎フレーム差分）
+- `FC_SIMPLE`: `1` でデバッグ用の等速移動（GPU 書き込み確認）
+- `FC_METALLIB`: 使用する `.metallib` の絶対パス（未設定時はソースからコンパイル）
+- `FC_METAL_SRC`: `boids.metal` のパス（既定は `src/metal/boids.metal`）
+- `FC_BOIDS_BIN`: Processing が起動する Metal ホストのパス（既定は `bin/boids_metal`）
+
+備考
+
+- `.env.example` には将来拡張用のキーも含まれます（OSC/AUDIO 等）。現時点で未使用のキーは動作に影響しません。
+
 ## 品質要件
 
 - **長時間安定動作**: 7時間連続稼働
@@ -91,12 +120,12 @@ Processing側はUDPで`FCP1`ヘッダ付きの座標配列を受信して点群�
 MetalのComputeカーネルでBoids（分離/整列/結合）＋画面端ソフト境界を計算し、毎フレームUDPでProcessingへ送信します。`NEIGHBOR_STRIDE`で近傍のサンプリング間引きを調整できます（性能/精度のトレードオフ）。
 
 ワンコマンド実行（sh）
-- `sh scripts/run_with_metal.sh`（Processing起動→Metal送信まで自動）
-- 例: `COUNT=5000 FPS=30 PORT=5005 MAX_BYTES=8000 sh scripts/run_with_metal.sh`
+- `scripts/run_demo.sh`（Metalビルド→Processing起動まで自動）
+- 例: `scripts/run_demo.sh --width 1920 --height 1080 -n 10000`
   - 注意: UDPは1パケット≒65KB制限があるため、送信は安全に5000点/パケットに制限しています（デフォルト）。より多くの点を送る場合はパケット分割が必要です。
     - macOS環境では実効上限が~9KB程度の場合があります。`MAX_BYTES=8000`（既定）で約660点/packet、`COUNT`は自動で抑制されます。
   - 見え方が静止に感じる場合は、速度を上げる: `INIT_SPEED=3`（初速度px/フレーム）。
-  - デバッグ: パイプライン確認のためCPUパターン送信に切替: `SEND_CPU_PATTERN=1 sh run_with_metal.sh`（円運動の点群が動けば受信/描画はOK、Metal計算側の問題です）。
+  - デバッグ: CPUパターン送信に切替する旧手順の記述は廃止しました（現行はMetal直結デモ）。
 
 ## スウォーム・プロトタイプ（音反応）
 
